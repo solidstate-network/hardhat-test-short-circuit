@@ -28,4 +28,22 @@ const mochaHooks: RootHookObject = {
   },
 };
 
+export function withShortCircuitHooks(
+  rootHooks?: RootHookObject,
+): RootHookObject {
+  const hooks = { ...rootHooks };
+
+  for (const key of Object.keys(mochaHooks) as (keyof RootHookObject)[]) {
+    const existing = hooks[key];
+    const hook = mochaHooks[key];
+    if (!hook) continue;
+
+    hooks[key] = existing
+      ? ([existing, hook].flat() as RootHookObject[typeof key])
+      : hook;
+  }
+
+  return hooks;
+}
+
 export default mochaHooks;
